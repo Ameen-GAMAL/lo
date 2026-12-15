@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 170" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#eac587" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#eac587" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="tiles" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0l5 5M0 5l5-5" stroke="#d4b77e" stroke-width=".45"/>
+    </pattern>
+  </defs>
+  <circle cx="122" cy="124" r="91" fill="url(#sky)"/>
+  <g stroke="#d6bd87" opacity=".7" stroke-width="1">
+    <path d="M0 131q37-5 60-2t44 0q20-1 35 1t111-2M14 137h32m11-1h33m9-2h28m9 3h93M3 146h21m55-3h62m11 2h22m18-3h22M33 153h40m46-4h32m32 5h47" opacity=".6"/>
+    <path d="M-2 128l12-3v-11h6v10h4v-19h6v19h5v-12h9v11h3V98l6-9v34h5v-13h8v13h4V94h7v29h6v-17h6v18h6v-9h9v11h10m62 0h6v-19h7v18h3v-11h10v10h4V96h5v27h4v-16h7v15h5v-9h6v9h7v-12h7v11l10 2" opacity=".45"/>
+    <path d="M106 127l4-73 4 73m7 0 4-50m5-38 2-27 2 27m1 12 1 11m-8 0 1-11m10 26 5 50m5 0 4-41m5-18 2-35 2 35m4 18 5 41"/>
+    <circle cx="132" cy="45" r="6" fill="url(#tiles)"/>
+    <circle cx="132" cy="72" r="13" fill="url(#tiles)"/>
+    <circle cx="160" cy="78" r="10" fill="url(#tiles)"/>
+    <path d="M126 44h12m-18 24q12 3 24 0m-25 3q13 3 26 0m5 5q10 2 20 0" />
+    <path d="M54 43a11 11 0 1 0 15-14A13 13 0 1 1 54 43Z" fill="#d6bd87" stroke="none"/>
+    <path d="M185 60q4-1 7 3 1-5 7-7m2 13q4 0 6 2 2-3 5-4M82 54v6m-3-3h6M169 19v5m-2-2h5"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+[
+ ["Three friends will pay on Sunday, the others on Wednesday.",3,6],
+ ["واحد من ربعي راح يدفع الجمعة",1,4],
+ ["الخميس عليّ ١٢٫٧٥ د.ك بنزين",12750,3],
+ ["All five will pay this Wednesday",0,2],
+ ["Saturday يدفعون اثنين من الشباب",2,5],
+ ["I will spend 8.005 KD this Tuesday",8005,1],
+ ["بشتري دفتر يوم الاثنين بـ ٣ د.ك",3000,0],
+ ["Four friends pay Friday and the last on Wednesday",4,4],
+ ["Probably Friday or Saturday",null],
+ ["Maybe one friend pays Saturday",null],
+ ["الراتب بينزل قريب",null],
+ ["I owe EUR 30 on Monday",null]
+]
