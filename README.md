@@ -3,9 +3,33 @@
 **Test a financial decision on your twin before spending a single dinar.**  
 قبل لا تدفع دينار، جرّب قرارك على توأمك المالي.
 
-Private competition MVP for UniCODE Kuwait. Use fictional data only. The first screen opens directly on Mariam’s chalet decision for 14–20 December 2026 in Kuwait. No sign-in, database, account connection, message delivery or payments.
+Private competition MVP for UniCODE Kuwait. Use fictional data only. Personal forecasts start on 14 December 2026. The separate company forecast starts on 1 January 2027. No sign-in, database, account connection, message delivery or payments.
 
 ## Start here
+
+**Private AI on Windows.** Run [LO-Agent.cmd](LO-Agent.cmd) to load OPENROUTER_API_KEY from the project root `.env` next to `private.js`. Git ignores this plaintext file. Cloud sync may still copy it. Save a valid key there once. If the file is missing the launcher uses a masked prompt. The local agent runs on port 3000 with free models only. Keep the terminal open. Set the optional second key in `OPENROUTER_BACKUP_API_KEY` in the same file. The launcher checks it only when the primary routes are exhausted, so you can save the backup without restarting.
+
+In either track, **Ask LŌ** sends one fictional question for interpretation. Check the proposed values, answer the focused question in the highlighted field, then **Compare & explain** sends only categorical observations about the local forecast for an explanation and a bounded stress test selection. All balances, alternatives and the extra test are calculated locally. Personal changes require a separate choice to add them to a plan. Use **Use offline rules** to avoid model requests. The offline preview and standalone file never use a model.
+
+Choose **Company** and type your own question or tap an example to fill the empty field. The example is editable. In offline mode, press **Continue** to run an unchanged example or review a typed decision. The offline reader recognizes some Arabic and English phrases, amounts in KD and month names. For other decisions, confirm the cash flows and two start months in **Custom decision**. **Company details** reveals the history and editable assumptions.
+
+On first visit, choose a personal or company demo, or start the **30-second guided tour** at `/#tour`. Switch between personal purchases and company proposals before comparing two plans. The tour never calls the model.
+
+**Returning visitors.** After reviewing a personal or company setup, select **Save setup** and choose a nickname. This browser can remember one setup per track, the last selected track and language. Reopen the same URL to see projected cash, the lowest balance and a list of scheduled payments. Use **Edit setup**, **Demos & setup** or **Remove profile** to manage your work.
+
+Saved settings use browser local storage. Anyone using that browser profile can view them. Use fictional data only. Temporary decisions, AI questions and CSV imports aren't saved. Different ports have separate storage. The standalone file depends on the browser allowing storage for local files.
+
+Choose **Company** for a fictional Kuwaiti fintech with three months of cash history. Test a hiring plan, a software contract or a new branch. Edit the company costs or the specific proposal, select a six- or twelve-month horizon and try a late collection. Tap a plan and month to audit payments. **Find the biggest risk** runs three separate shocks against the same launch schedule before looking for another schedule that protects the reserve. Download the decision brief in English or Arabic. See the [competition walkthrough](docs/demo.md) and [cash assumptions](docs/finance.md).
+
+The separate company stress picker sends a revision, scenario type and three risk flags. It contains no figures, employee data or account history. No model approves a decision or changes an account.
+
+Choose **Personal** to try a three-month student, employee or freelance example. Review each month’s balance, edit next month’s estimates and set a reserve. Alternatively, enter a fictional balance manually or import a fictional CSV.
+
+After setup, choose **Laptop** or type a decision with an amount and date. **Test my decision** previews the impact locally. Compare a later date if one works, then add your chosen date to the plan. Refresh to clear trial decisions and return to the last saved profile or the welcome screen.
+
+For a presentation, load `/#overview` for Mariam’s overview or `/#demo` for the guided purchase example. **Quick demo** from the overview replays the example without changing your setup.
+
+Combine purchases, weekly spending, monthly bills, savings goals and income changes on the overview. Review a typed note before applying it, or enter amounts and dates directly. For a one-time purchase that breaks the reserve, LŌ checks whether moving it later would protect the reserve throughout the forecast. Use Reality check to simulate an extra expense, a late payment or both. Show math opens the ledger. Review plan gives you a copyable summary.
 
 **Windows** — Double-click [LO-Preview.cmd](LO-Preview.cmd) to open a private, offline rehearsal. Keep the command window open while using it. The launcher tries http://127.0.0.1:3001/ and prints a different local URL if that port is busy. It uses Node 22+ from your PATH or the Windows Codex runtime, ignores inherited provider settings and needs no npm install. Stop it with Ctrl+C. With Node on your PATH you can also run `node preview.js` and open the printed URL.
 
@@ -17,7 +41,7 @@ With Node.js 22 or newer, open a terminal in the extracted project directory and
 npm start
 ```
 
-Open **http://127.0.0.1:3000/**. This uses built-in Node modules and runs without installing dependencies. For a different port, set `PORT` before starting. Stop with Ctrl+C. A key-free start shows **Offline rehearsal**. If your environment already supplies both OpenRouter variables, use the standalone HTML for guaranteed offline operation. No AI request happens just by opening the server.
+Open **http://127.0.0.1:3000/**. This uses built-in Node modules and runs without installing dependencies. For a different port, set `PORT` before starting. Stop with Ctrl+C. A key-free start shows **Offline rehearsal**. If your environment already supplies an OpenRouter key, use the standalone HTML for guaranteed offline operation. No AI request happens just by opening the server.
 
 | File | Use |
 | --- | --- |
@@ -31,7 +55,9 @@ Open **http://127.0.0.1:3000/**. This uses built-in Node modules and runs withou
 
 ## Use the app
 
-- **Overview** opens Mariam’s chalet week. The green and gold cards compare the selected day using a common scale for their miniature charts. Select the avatar to switch profiles. **Reset** returns to Mariam’s unedited week in the current language. The app keeps state in the current tab’s memory. Refresh clears it. **Undo last change** reverses scenario edits within that twin.
+- **Overview** shows available cash and a forecast from the active twin’s scheduled commitments. Add purchases, recurring bills, income, income delays and savings goals together. **New decision** lets you name your own expense or income. Use once, weekly or monthly timing and an optional end date. The planner is local and uses the fictional year beginning 14 December 2026. No AI call is needed.
+- Select any decision to edit or remove it. The plan compares daily closes and checks the reserve after every event. Savings transfers reduce spendable cash until the target is reached. A final smaller transfer caps the scheduled amount at the target. This model assumes all scheduled transactions settle, even when cash is insufficient. Review any reserve warnings. Delays move a specific receipt from Commitments. The comparison can combine these edits, while the chalet and phone experiments remain separate.
+- **Shared booking** opens Mariam’s chalet week. You can start there using `/#chalet` on a fresh load. The green and gold cards compare the selected day using a common scale for their miniature charts. Select the avatar to switch profiles. **Reset** returns to Mariam’s unedited week in the current language. The app keeps state in the current tab’s memory. Refresh clears it. **Undo last change** reverses scenario edits within that twin.
 - On desktop, **Cash flow** opens the expanded chart, **Commitments** opens the editable assumptions, and **What if?** opens the note review. On smaller screens use the expand icon, **Assumptions** and **Test a change**. The phone purchase and twin creation controls move below the chart.
 - **Cash flow** has fixed 7, 30, 90 and 365-day inclusive windows. Hover over the chart to preview a date without changing the selection. Tap a point, use the date arrows or focus the chart and press Left/Right, Page Up/Down or Home/End. The axis stays chronological in both languages. Choose either amount or **Show math** for an ordered ledger and date picker. **Compare paths** includes a reserve breakdown, the first breach, three stress cases and a proposed week when an earlier payment could help.
 - **Reality check** changes the rehearsal immediately. Try one and two late friends, then Thursday’s books. **Assumptions** also supports all five friends, one shared late date, changes to reserve, rent, advance and deposit, monthly costs and income, the first receipt’s delay, and one-off costs.
@@ -40,31 +66,16 @@ Open **http://127.0.0.1:3000/**. This uses built-in Node modules and runs withou
 - **Try a phone purchase** starts an independent experiment with KD 420, its own commitments and a KD 100 reserve. **Back to chalet** restores the earlier scenario. **Backtest** uses a third, independent history. **LŌ for Banks** is an isolated guided preview with fictional records. No credentials are requested.
 - **Create twin** offers demos, a fictional statement import and the same bank preview. Use the supplied CSV files. Select an income assumption or omit it before confirming. History is never uploaded to the server.
 
-## Optional private AI
+## Free AI routing
 
-**Guided Windows check** — In [OpenRouter API keys](https://openrouter.ai/settings/keys), create a separate regular key for LŌ. For this guided check, choose a USD 1 credit limit or less, no reset and a short expiration. Save it in a password manager. [OpenRouter explains the limits](https://learn.openrouter.ai/courses/first-request/create-an-api-key), including why in-flight requests can finish above the limit.
+Run [LO-Agent.cmd](LO-Agent.cmd) or `node private.js agent`. Copy [.env.example](.env.example) to `.env` only if no file exists. Keep both keys private. The offline preview never calls a model.
 
-Double-click [LO-Solar.cmd](LO-Solar.cmd) or run `node private.js guided`. On Windows use only the separate password box. Check masking with a single dummy letter and erase it first. Never paste into the Windows console. The tool ignores inherited credentials and model settings. It sends one [key metadata request](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key) to OpenRouter to verify the non-renewing limit and remaining credit. Press Enter at the next prompt to finish with zero model calls. For an explicitly approved paid run, type `CHECK` (up to two model calls) or `TRIALS` (up to eleven including the first pair). Both use Solar Mini 4.5 only. The preview stays offline. The legacy commands below skip this guided budget check.
+1. The primary OpenRouter key tries `z-ai/glm-5.3:free`, `nvidia/nemotron-3.5-super-vl:free` and `meta/muse-ember-1.1:free` in order.
+2. Only if all three fail, a distinct second OpenRouter key can try `liquid/lfm-3-1.7b:free`. This is a second credential on the same service. A shared account quota or outage may affect both.
+3. A successful validated response stops the sequence. Network errors, timeouts, HTTP errors and invalid responses advance to the next model. Cancellation stops retries. Each attempt has 6 seconds within a 25-second server deadline.
+4. If all attempts fail, use the local controls. No paid model is eligible. The server ignores legacy model overrides and sets zero price ceilings on prompt, completion and request. Only fictional questions and selected context are sent. Retrying a request may share that same input with another model.
 
-One [OpenRouter key](https://openrouter.ai/settings/keys) can be used with different compatible models. OpenRouter billing is separate from ChatGPT usage. Set a small hard credit limit on a dedicated key before testing, for example USD 1. Keep the key out of chat, files you share, browser code and Git.
-
-On your own computer, the following command starts a loopback-only server and reads the key using a hidden terminal prompt. It stores no key on disk. It starts with **Solar Mini 4.5** (`upstage/solar-mini-4-5`) unless you set `OPENROUTER_MODEL` before launch. It reads an existing `OPENROUTER_API_KEY` if supplied by a secret manager.
-
-```sh
-npm run private
-```
-
-The browser first reports **AI configured**. Only a validated provider response enables a **Live AI** label. The model proposes a structured interpretation and, after review, selects one allowed follow-up. A separate optional clarification uses only the day, language and a variable-inflow category. Manual edits cost no credits. The model receives no file, actual ledger, balance, bank data or copy recipient. Notes submitted explicitly to the provider must be fictional.
-
-The server accepts `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `LO_MAX_CALLS`. See [.env.example](.env.example) for placeholders. Ordinary `npm start` reads the process environment. It does not auto-load a file. The optional commands below make real, potentially billable requests with synthetic examples. Use one at a time.
-
-| Command | Private check |
-| --- | --- |
-| `npm run private:check` | Up to two calls for the Kuwaiti example and the selected follow-up |
-| `npm run private:trials` | Up to 11 calls including that pair, eight clear notes and one sanitized question. Four uncertain notes are checked locally. A pause respects the rate limit. |
-| `npm run test:live` or `npm run test:trials` | Same checks using preconfigured environment variables only, without prompting |
-
-The adapter requests the lowest-priced compatible provider first. The price shown in the [offline cost comparison](docs/model-costs.html) is a dated estimate. A fallback route or discount change may affect the bill. The adapter has an eight-attempt rolling minute limit, a default 12-attempt process budget and an absolute limit of 50 attempts per server process. Requests are limited to 700 output tokens each and 5.5 seconds each on the server. Browser timeouts are 5.9 seconds per call. The two-request decision budget excludes the time a person spends reviewing. A process restart resets local counters. The provider key’s credit limit controls monetary spend across restarts. Authentication, quotas and operational safeguards for a public service need separate design. Keep the AI server private. The paid routes reject forwarded and non-loopback requests. The hosted owner preview runs without a key.
+The interactive launcher limits local actions to 30 per minute. One action can trigger up to four upstream attempts. Ordinary `npm start` reads keys from the process environment, without loading `.env`. The historical model cost comparison does not control routing.
 
 ## Rebuild and verify
 
@@ -85,7 +96,7 @@ After verification, `npm run release` builds an allowlisted source archive in th
 
 ## Project layout
 
-The browser uses native modules and a data-driven SVG chart. The server serves a small allowlist under `public/` and the four API routes. Only the server adapter can invoke OpenRouter.
+The browser uses native modules and a data-driven SVG chart. The server serves a small allowlist under `public/` and the local API routes. Only the server adapter can invoke OpenRouter.
 
 | Area | Source |
 | --- | --- |

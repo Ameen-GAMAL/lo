@@ -77,7 +77,7 @@ def layouts(b, url):
         c("twin", "reset")
     c("note", "eg-0", "read", "apply", "late-2", "draft")
     draft = p.input_value("#draft")
-    assert "٥٠" in draft and "٢٠" in draft and "السبت" in draft
+    assert "50" in draft and "20" in draft and "السبت" in draft
     c("close", "lang")
     u.values(-80, -20)
     c("lang", "reset")

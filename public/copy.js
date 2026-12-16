@@ -17,7 +17,10 @@ export function labels() {
     cost: t('Monthly expense', 'مصروف شهري'),
     phone: t('Phone', 'هاتف'),
     bill: t('Bill', 'فاتورة'),
-    salary: t('Income', 'دخل'),
+    salary: t('Salary', 'راتب'),
+    client: t('Client payment', 'دفعة عميل'),
+    studio: t('Studio rent', 'إيجار استوديو'),
+    housing: t('Rent', 'إيجار'),
     allowance: t('Allowance', 'مكافأة'),
     transport: t('Transport', 'المواصلات'),
   }

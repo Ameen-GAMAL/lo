@@ -129,7 +129,7 @@ test('all CSV error types have actionable localized text and preserve the row nu
       'utf',
     ]) {
       const message = fileError({ message: code, row: 3 })
-      assert.match(message, arabic ? /^الصف ٣ · [\u0600-\u06FF]/ : /^Row 3 · [A-Z]/, code)
+      assert.match(message, arabic ? /^الصف 3 · [\u0600-\u06FF]/ : /^Row 3 · [A-Z]/, code)
       assert.doesNotMatch(message, /undefined|null/)
     }
   }

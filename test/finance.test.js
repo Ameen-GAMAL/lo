@@ -81,12 +81,12 @@ test('Kuwaiti draft names the fifth payer after a proposed switch and keeps repa
   language(true)
   const s = { ...week(), late: 2 }
   const message = draft(s, simulate(s))
-  assert.match(message, /أربعة منكم يحوّلون ٥٠ د.ك لكل واحد/)
-  assert.match(message, /والخامس يحوّل ٣٠ د.ك يوم السبت/)
-  assert.match(message, /إذا رجع التأمين كامل يوم الأحد، أرد ٢٠ د.ك/)
-  assert.doesNotMatch(message, /٢٣٠|١٠٠|رصيد|دورة/)
+  assert.match(message, /أربعة منكم يحوّلون 50 د.ك لكل واحد/)
+  assert.match(message, /والخامس يحوّل 30 د.ك يوم السبت/)
+  assert.match(message, /إذا رجع التأمين كامل يوم الأحد، أرد 20 د.ك/)
+  assert.doesNotMatch(message, /230|100|رصيد|دورة/)
   const single = { ...s, opening: 500000, late: 4 }
-  assert.match(draft(single, simulate(single)), /واحد منكم يحوّل ٣٠ د.ك قبل نهاية الأربعاء/)
+  assert.match(draft(single, simulate(single)), /واحد منكم يحوّل 30 د.ك قبل نهاية الأربعاء/)
 })
 test('a rent-only rescue still needs agreement when a friend has to switch', () => {
   const s = { ...week(), opening: 165000, late: 1, deposit: 0 }

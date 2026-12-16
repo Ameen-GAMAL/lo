@@ -1,27 +1,38 @@
 import { t, ar, esc, kd, dayName, digits, cash, btn, pretty, icon } from './ui.js'
 import { occurrences, fils, indexOfDay, dateAt, check } from './core.js'
-export const examples = (phone = false) =>
-  phone
+export const examples = (phone = false, home = false) =>
+  home
     ? [
-        t('Buy a phone for KD 250 on Monday', 'بشتري هاتف بـ ٢٥٠ د.ك الاثنين'),
-        t('Buy a phone for KD 190 on Tuesday', 'بشتري تلفون بـ ١٩٠ د.ك الثلاثاء'),
+        t('Buy a laptop for KD 150 on Thursday', 'الخميس بشتري لابتوب بـ 150 د.ك'),
+        t('Monthly cost KD 8 from 2026-12-18', 'مصروف شهري 8 د.ك من 2026-12-18'),
+        t('Monthly income KD 90 from 2026-12-25', 'دخل شهري 90 د.ك من 2026-12-25'),
+        t('Delay income to 2027-01-14', 'تأخير الدخل إلى 2027-01-14'),
       ]
-    : [
-        'أنا بحوّل حصتي السبت مو الأربعاء، والباجي بيحوّلون الأربعاء.',
-        t(
-          'Two friends بيدفعون السبت and the rest on Wednesday.',
-          'اثنين من الربع بيدفعون السبت، والثلاثة الباقين الأربعاء.'
-        ),
-        t('Books KD 25 on Thursday', 'الخميس بشتري كتب بـ٢٥ د.ك.'),
-        t('All five will pay on Wednesday', 'الخمسة كلهم بيدفعون الأربعاء.'),
-        t('Monthly cost KD 8 from 2026-12-18', 'مصروف شهري ٨ د.ك من ٢٠٢٦-١٢-١٨'),
-      ]
+    : phone
+      ? [
+          t('Buy a phone for KD 250 on Monday', 'بشتري هاتف بـ 250 د.ك الاثنين'),
+          t('Buy a phone for KD 190 on Tuesday', 'بشتري تلفون بـ 190 د.ك الثلاثاء'),
+        ]
+      : [
+          'أنا بحوّل حصتي السبت مو الأربعاء، والباجي بيحوّلون الأربعاء.',
+          t(
+            'Two friends بيدفعون السبت and the rest on Wednesday.',
+            'اثنين من الربع بيدفعون السبت، والثلاثة الباقين الأربعاء.'
+          ),
+          t('Books KD 25 on Thursday', 'الخميس بشتري كتب بـ25 د.ك.'),
+          t('All five will pay on Wednesday', 'الخمسة كلهم بيدفعون الأربعاء.'),
+          t('Monthly cost KD 8 from 2026-12-18', 'مصروف شهري 8 د.ك من 2026-12-18'),
+        ]
 export function errorText(code) {
   return (
     {
+      booking: t(
+        'Use Shared booking for changes to friends’ payments.',
+        'استخدم الحجز الجماعي لتغيير دفعات الأصدقاء.'
+      ),
       private: t(
         'Use fictional text only, up to 450 characters. Remove personal details, credentials and account numbers.',
-        'استخدم نص افتراضي فقط إلى ٤٥٠ حرف. احذف البيانات الشخصية وكلمات السر وأرقام الحسابات.'
+        'استخدم نص افتراضي فقط إلى 450 حرف. احذف البيانات الشخصية وكلمات السر وأرقام الحسابات.'
       ),
       unclear: t(
         'What single payment is expected, and on which exact date?',
@@ -41,7 +52,7 @@ export function errorText(code) {
       ),
       amount: t(
         'Enter a valid KD amount with up to six whole digits and three decimal places.',
-        'أدخل مبلغ صحيح بالدينار، بحد أقصى ٦ خانات صحيحة و٣ عشرية.'
+        'أدخل مبلغ صحيح بالدينار، بحد أقصى 6 خانات صحيحة و3 عشرية.'
       ),
       date: t(
         'Choose an exact supported date in range. Use YYYY-MM-DD for monthly changes.',
@@ -101,7 +112,7 @@ function reading(n, s, phone) {
           ? `${r.count} of 5 friends will pay on ${dayName(indexOfDay(r.date))} after bills. ${r.count === 5 ? '' : r.count === 4 ? 'One will pay Wednesday.' : 'The other ' + (5 - r.count) + ' will pay Wednesday.'}`
           : 'All five will pay Wednesday.',
         r.count
-          ? `${digits(r.count)} من ٥ بيدفعون يوم ${dayName(indexOfDay(r.date))} بعد الفواتير. الباقي ${digits(5 - r.count)} بيدفعون الأربعاء.`
+          ? `${digits(r.count)} من 5 بيدفعون يوم ${dayName(indexOfDay(r.date))} بعد الفواتير. الباقي ${digits(5 - r.count)} بيدفعون الأربعاء.`
           : 'الخمسة بيدفعون الأربعاء.'
       ) +
       '<p>' +
@@ -154,35 +165,45 @@ function reading(n, s, phone) {
       : '')
   )
 }
-export function notePanel(n, s, configured, phone = false) {
-  if (n.read)
+export function notePanel(n, s, configured, phone = false, plan = null) {
+  if (n.read) {
+    const purchase = plan && n.read.intent === 'expense'
+    const date = purchase && pretty(n.updates.next[n.updates.at].date)
+    const compare = purchase && (n.original ? n.read.date : n.updates.later?.date)
+    const apply = purchase
+      ? t(`Add ${date} purchase to plan`, `أضف شراء ${date} للخطة`)
+      : t('Apply to the simulation', 'طبّق التغيير على المحاكاة')
     return `<div class="tag">${n.live ? t('Live AI · Review needed', 'ذكاء اصطناعي مباشر · راجع النتيجة') : t('Offline reading · Review needed', 'قراءة محلية · راجع النتيجة')}</div>
+ ${n.original ? '<small>' + t('Original request · Testing a different date', 'الطلب الأصلي · نجرّب تاريخًا مختلفًا') + '</small>' : ''}
  <blockquote dir="auto">${esc(n.read.quote)}</blockquote>
  ${n.read.quote !== n.raw ? `<small dir="auto">${esc(n.raw)}</small>` : ''}
- <article class="info">${reading(n, s, phone)}</article>
+ <article class="info">${plan ? plan.description(n.updates.next[n.updates.at]) : reading(n, s, phone)}</article>
+ ${plan ? plan.impact(n.updates) : ''}
+ ${compare ? btn('compareDate', t(`Try ${pretty(compare)} instead`, `جرّب ${pretty(compare)} بدلًا منه`), 'calendar', 'border', n.busy ? 'disabled' : '') : ''}
  ${n.error ? `<p class="amber">${errorText(n.error)}</p>` : ''}
- ${btn('apply', n.busy ? t('Checking alternative…', 'جاري فحص البديل…') : t('Apply to the simulation', 'طبّق التغيير على المحاكاة'), 'check', 'primary', n.busy ? 'disabled' : '')}
+ ${btn('apply', n.busy ? t('Checking alternative…', 'جاري فحص البديل…') : apply, 'check', 'primary', n.busy ? 'disabled' : '')}
  ${n.error ? btn('applyLocal', t('Apply with offline rules', 'طبّق بالقواعد المحلية'), 'offline', 'border') : ''}
  ${btn('close', t('Cancel', 'إلغاء'), '', 'border')}`
+  }
   return `<div class="tag">${configured ? t('Private AI configured · optional', 'الذكاء الاصطناعي مهيأ · اختياري') : t('Offline rehearsal · Limited example rules', 'تجربة بدون اتصال · قواعد أمثلة محدودة')}</div>
  <label for="note">${t('One fictional message or expense. Leave out personal details.', 'رسالة أو مصروف افتراضي واحد. لا تكتب معلومات شخصية.')}</label>
- <textarea id="note" dir="auto" rows="3" maxlength="450" ${n.busy ? 'readonly' : ''} placeholder="${phone ? examples(true)[0] : t('A friend will pay on Saturday', 'واحد من الربع بيدفع السبت')}">${esc(n.raw)}</textarea>
- <div class="chips">${examples(phone)
+ <textarea id="note" dir="auto" rows="3" maxlength="450" ${n.busy ? 'readonly' : ''} placeholder="${plan ? examples(false, true)[0] : phone ? examples(true)[0] : t('A friend will pay on Saturday', 'واحد من الربع بيدفع السبت')}">${esc(n.raw)}</textarea>
+ <div class="chips">${examples(phone, !!plan)
    .map((x, i) => btn('eg-' + i, esc(x), '', 'chip', 'dir="auto"'))
    .join('')}</div>
- <small>${t('Weekdays mean 14–20 Dec. Use a full date for later events.', 'أيام الأسبوع تعني ١٤ إلى ٢٠ ديسمبر. للأيام التالية اكتب التاريخ كامل.')}</small>
+ <small>${t('Weekdays mean 14–20 Dec. Use a full date for later events.', 'أيام الأسبوع تعني 14 إلى 20 ديسمبر. للأيام التالية اكتب التاريخ كامل.')}</small>
  ${n.error ? `<p class="amber" role="alert">${errorText(n.error)}</p>` : ''}
- ${configured ? `<small>${t('AI sends this fictional note to OpenRouter and, after review, anonymous scenario flags. No CSV.', 'تُرسل الملاحظة الافتراضية إلى OpenRouter وبعد المراجعة ملخص حالة بدون بيانات شخصية. ما نرسل الملف.')}</small>` : ''}
+ ${configured ? `<small>${t('AI sends this fictional note to free models and, after review, anonymous scenario flags. No CSV.', 'تُرسل الملاحظة الافتراضية لنماذج مجانية وبعد المراجعة ملخص حالة بدون بيانات شخصية. ما نرسل الملف.')}</small>` : ''}
  ${btn('read', n.busy ? t('Reading note…', 'جاري القراءة…') : configured ? t('Read with AI', 'اقرأ بالذكاء الاصطناعي') : t('Review the assumption', 'راجع الافتراض'), 'spark', 'primary', n.busy ? 'disabled' : '')}
  ${configured ? btn('readLocal', t('Read offline', 'اقرأ محليًا'), 'offline', 'border', n.busy ? 'disabled' : '') : ''}
- ${btn(phone ? 'phoneEdit' : 'assumptions', t('Edit manually', 'عدّل يدويًا'), 'sliders', 'link')}`
+ ${btn(plan ? 'newDecision' : phone ? 'phoneEdit' : 'assumptions', t('Edit manually', 'عدّل يدويًا'), 'sliders', 'link')}`
 }
 export async function post(path, input, signal) {
   const res = await fetch('/api/' + path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(5900)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(26500)]),
   })
   check(res.ok, 'provider')
   const data = await res.json()

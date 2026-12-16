@@ -1,4 +1,4 @@
-import { decimal, dateAt } from './core.js'
+import { decimal, dateAt, normalize } from './core.js'
 export let ar = false
 export function language(a) {
   ar = a
@@ -7,31 +7,38 @@ export function language(a) {
 }
 export const t = (en, arabic) => (ar ? arabic : en)
 export const esc = (s) =>
-  String(s)
+  normalize(s)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
-export const digits = (s) =>
-  ar
-    ? String(s)
-        .replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[x])
-        .replace('.', '٫')
-    : String(s)
+export const digits = normalize
 export const number = (n) => digits(decimal(n).replace('-', '−'))
 export const kd = (n) => t('KD ' + number(n), number(n) + ' د.ك')
+function groupedNumber(n) {
+  const [whole, frac] = number(n).split('.')
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (frac ? '.' + frac : '')
+}
+export function groupedKD(n) {
+  const amount = groupedNumber(n)
+  return t('KD ' + amount, amount + ' د.ك')
+}
+export const groupedCash = (n) =>
+  ar
+    ? `<bdi dir="rtl"><bdi dir="ltr">${groupedNumber(n)}</bdi> د.ك</bdi>`
+    : `<bdi dir="ltr">${groupedKD(n)}</bdi>`
 export const cash = (n) =>
   ar
     ? '<bdi dir="rtl"><bdi dir="ltr">' + number(n) + '</bdi> د.ك</bdi>'
     : '<bdi dir="ltr">' + kd(n) + '</bdi>'
 export const dayName = (i, short = false) =>
-  new Intl.DateTimeFormat(t('en-GB', 'ar-KW'), {
+  new Intl.DateTimeFormat(t('en-GB', 'ar-KW-u-nu-latn'), {
     weekday: short && !ar ? 'short' : 'long',
     timeZone: 'UTC',
   }).format(new Date(dateAt(i)))
 export function pretty(date, long = false) {
-  return new Intl.DateTimeFormat(t('en-GB', 'ar-KW'), {
+  return new Intl.DateTimeFormat(t('en-GB', 'ar-KW-u-nu-latn'), {
     day: 'numeric',
     month: long ? 'long' : 'short',
     year: long ? 'numeric' : undefined,
@@ -40,6 +47,10 @@ export function pretty(date, long = false) {
 }
 export const when = (i) => pretty(dateAt(i))
 const icons = {
+  headphones:
+    'M3 15v-3a9 9 0 0 1 18 0v3M3 14a2 2 0 0 1 2-2h3v9H5a2 2 0 0 1-2-2zm18 0a2 2 0 0 0-2-2h-3v9h3a2 2 0 0 0 2-2z',
+  laptop: 'M4 16V6q0-1 1-1h14q1 0 1 1v10zM4 16l-2 3h20l-2-3',
+  trip: 'M4 8q0-2 2-2h12q2 0 2 2v10q0 2-2 2H6q-2 0-2-2zM9 6V3h6v3M8 6v14m8-14v14M7 20v1m10-1v1',
   flow: 'M3 20V15M8 20V12M13 20V15M18 20V9M2 11l6-5 5 4 8-8M15 2h6v6',
   card: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M3 10h18',
   compass: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.5 7.5l-3 6-6 3 3-6z',

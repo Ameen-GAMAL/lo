@@ -12,10 +12,14 @@ FILES = """
 .env.example .gitignore .prettierignore .prettierrc.json README.md api.js offline.js
 package-lock.json package.json private.js samples.js server.js preview.js LO-Preview.cmd dist/LO-offline.html
 key-check.js LO-Solar.cmd
+freeRoutes.js agentApi.js public/decisionAgent.js LO-Agent.cmd test/agent.test.js test/agent_ui.py
 docs/Presenter.pdf docs/demo.md docs/finance.md docs/model-costs.html docs/models.md
 docs/presenter.html docs/spec.md docs/tests.md docs/evidence/opening.png docs/evidence/arabic.png
 docs/evidence/stress.png docs/evidence/june.png
 public/app.js public/assumptions.js public/chart.js public/copy.js public/core.js
+public/planning.js public/overview.js public/setup.js public/quick.js public/scene.js test/planning.test.js
+public/profiles.js public/twinSetup.js test/profiles.py
+public/company.js public/companyView.js public/companyQuestion.js test/company.test.js
 public/examples.js public/history.js public/index.html public/intent.js public/towers.svg
 public/mark.svg public/observations.js public/purchase.js public/replay.js public/review.js
 public/secondary.js public/style.css public/trust.js public/ui.js
@@ -34,7 +38,7 @@ def validate():
         raise RuntimeError("Duplicate release path")
     if (ROOT / ".env.example").read_text().splitlines() != [
         "OPENROUTER_API_KEY=",
-        "OPENROUTER_MODEL=",
+        "OPENROUTER_BACKUP_API_KEY=",
         "LO_MAX_CALLS=12",
     ]:
         raise ValueError("Keep credentials out of the example file")

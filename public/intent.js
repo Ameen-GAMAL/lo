@@ -8,6 +8,7 @@ import {
   dateAt,
   within,
   occurrences,
+  isIncomeRule,
 } from './core.js'
 export const fields = ['intent', 'quote', 'count', 'date', 'amount', 'day', 'reason']
 export const intents = ['friends', 'expense', 'cost', 'income', 'delay', 'clarify']
@@ -81,7 +82,28 @@ function guard(q) {
   if (/[-+]\s*\d/.test(q.replace(/\d{4}-\d\d-\d\d/g, '')) || /\d[٬,]\d|\d\.\d{4}/.test(q))
     return 'amount'
 }
+// Only complete a missing review field when a single weekday is unambiguous.
+export function draftWeekday(note) {
+  const q = cleanNote(note).replace(/[?؟]$/, '')
+  if (
+    /\d{4}-|next|last|week|tomorrow|today|الأسبوع|الاسبوع|القادم|الجاي|اللي فات|الماضي|بكرة|اليوم|بدل|أو|\bor\b/.test(
+      q
+    )
+  )
+    return ''
+  const matches = weekdays.flatMap((re, day) => (re.test(q) ? [day] : []))
+  return matches.length === 1 ? dateAt(matches[0]) : ''
+}
 function inspect(q, days) {
+  // A direct affordability question is a simulation request. Still run every
+  // ambiguity, currency, privacy and date check on the purchase itself.
+  if (/^(?:can i (?:afford to )?buy |(?:هل )?(?:أقدر|اقدر) (?:أشتري|اشتري) )/.test(q))
+    q = q
+      .replace(/^can i (?:afford to )?buy /, 'buy ')
+      .replace(/^(?:هل )?(?:أقدر|اقدر) (?:أشتري|اشتري) /, 'بشتري ')
+      .replace(/[?؟]$/, '')
+  if (/^(?:could|can) i add (?:a |an )?.*(?:subscription|اشتراك)/.test(q))
+    q = q.replace(/^(?:could|can) i add /, '').replace(/\?$/, '')
   const problem = guard(q)
   if (problem) return ask(problem)
   const dates = q.match(/\d{4}-\d\d-\d\d/g) || []
@@ -153,7 +175,10 @@ function inspect(q, days) {
     if (monthly && !dates.length) return ask('date')
     if (
       !incoming &&
-      !/spend|need|buy|cost|expense|bill|books?|petrol|pay |rent|شراء|بشتري|بنزين|مصروف|كتب|أدفع/.test(q)
+      !/spend|need|buy|cost|expense|bill|books?|petrol|pay |rent|شراء|بشتري|بنزين|مصروف|كتب|أدفع/.test(
+        q
+      ) &&
+      !(monthly && /\bsubscription\b|اشتراك/.test(q))
     )
       return ask()
     return {
@@ -296,7 +321,7 @@ export function changesFor(s, read) {
       clamp: true,
     })
   } else if (intent === 'income' || intent === 'delay') {
-    const incomes = rules.filter((r) => r.key === 'income')
+    const incomes = rules.filter(isIncomeRule)
     check(incomes.length === 1, 'unclear')
     const r = incomes[0]
     if (intent === 'delay') {

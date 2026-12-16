@@ -105,7 +105,7 @@ def perform(b, url, extended):
     else:
         cue(190, "Closing action")
         c("draft")
-        assert "٥٠" in p.input_value("#draft")
+        assert "50" in p.input_value("#draft")
         cue(200, "Return to opening")
         c("close", "reset")
         cue(210, "Finish")

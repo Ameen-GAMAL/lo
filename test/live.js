@@ -7,8 +7,8 @@ import { changesFor, localRead, observe, verifyChoice } from '../public/intent.j
 import { fromHistory, parseCSV } from '../public/history.js'
 import { presets } from '../public/examples.js'
 import { makeApi } from '../api.js'
-if (!process.env.OPENROUTER_API_KEY || !process.env.OPENROUTER_MODEL) {
-  console.error('Skipped. Configure a capped key and model in the private server environment.')
+if (!process.env.OPENROUTER_API_KEY) {
+  console.error('Skipped. Configure a capped key in the private server environment.')
   process.exit(2)
 }
 const fixture = fromHistory(parseCSV(presets.mariam), 'mariam')

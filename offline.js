@@ -25,7 +25,7 @@ const js = (
 html = html
   .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="' + uri('mark.svg', 'image/svg+xml') + '">')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
-  .replace(/<script[^>]*><\/script>/, '')
+  .replace(/[ \t]*<script[^>]*><\/script>/, '')
   .replace(
     '<head>',
     `<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`

@@ -17,6 +17,22 @@ def check(b, direct=False):
     else:
         p.set_content((ROOT / "dist/LO-offline.html").read_text())
     p.wait_for_selector("h1")
+    if p.locator(".welcome").count():
+        u.click("company", "case-hire")
+        p.click("#companyAsk [type=submit]")
+        u.click("smartShock")
+        assert "KD 4,800" in u.text(".sweepReport")
+        u.click("exitCompany")
+        u.click("generate")
+        p.click('#buildTwin button[type="submit"]')
+        u.click("suggest-0")
+        p.click('#askTwin button[type="submit"]')
+        assert "KD 100" in u.text(".decisionImpact")
+        u.click("close", "goOverview")
+    if p.locator(".homeHead").count():
+        u.click("idea-monthly", "planSave")
+        assert "KD 235" in u.text(".totals")
+        u.click("twin")
     u.values(-20, 30)
     u.click("note", "eg-0", "read", "apply")
     u.values(-50, 30)

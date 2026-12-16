@@ -1,5 +1,17 @@
 # Financial rules and implementation choices
 
+## Fictional company
+
+The company starts October 2026 with KD 46,000. It collects KD 31,000, 33,000 and 34,000 during the three months and spends KD 27,000 per month. This leaves KD 63,000 at the start of January 2027. Edits apply only to forecasts. No company information is shared with the personal simulation.
+
+The model checks cash after every event for six or twelve calendar months. The default monthly schedule is KD 4,000 rent on the 5th, KD 3,000 systems on the 10th, KD 2,000 commitments on the 15th, KD 18,000 payroll on the 20th, KD 20,000 from the main client on the 25th and KD 14,000 from other clients on the 27th. The reserve is a floor, never an expense. A negative balance shows payments without funding. The gap to zero differs from the gap to reserve.
+
+- **Staffing.** New gross salaries total KD 7,500 per month. The fictional 20% employer load adds KD 1,500. This is an editable assumption and makes no claim about statutory rates. Each new employee incurs KD 1,000 in setup expenses on the 2nd of their first month. Each month's employer load rounds up to the nearest fils. Staging fills half of the roles, rounded down, in engineering, risk and operations order. The rest start in April by default. January capacity uses that same priority order and assumes no subsequent hires.
+- **Software.** Compare a KD 24,000 annual prepayment with KD 2,200 monthly. These are alternative schedules for the same service. A six-month cash view excludes the remaining six monthly payments.
+- **Branch.** Compare January and April launches. Setup is KD 24,000, monthly operating costs are KD 4,500, and assumed incremental collections of KD 3,000 per month start in month three. No additional revenue is assumed for staffing or software.
+- **Timing.** Test immediate action, the specified alternative and, when needed, successively later full starts through the end of the period. A later start has fewer months of costs in the forecast. The test measures cash adequacy only within the chosen window. It does not measure profitability, business value or long-term viability.
+- **Stress tests.** The local sweep freezes the selected launch schedule used by LŌ’s conclusion and runs three independent shocks. The first shifts one client payment from 25 January to 24 February. The others reduce all receipts by 10% or raise existing expenses by 10%, with receipts rounded down and expenses rounded up in fils. The lowest cash point determines which test is shown before the system recalculates the alternatives. The optional private AI chooses a single shock from risk flags. It never generates amounts.
+
 ## Fixed dates, integer money and independent evidence
 
 The chalet and purchase start on Monday 14 December 2026 in Kuwait. All dates use ISO calendar days. Day arithmetic uses UTC midnight to avoid time-zone shifts, with no live clock, exchange rate or bank dependency. The four fixed inclusive horizons are 7, 30, 90 and 365 days.

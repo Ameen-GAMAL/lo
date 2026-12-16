@@ -1,6 +1,7 @@
 export const START = '2026-12-14',
   WINDOWS = [7, 30, 90, 365],
   MAX = 999999999
+export const isIncomeRule = (r) => ['income', 'salary', 'allowance', 'client', 'credit'].includes(r.key)
 export function check(ok, code = 'invalid', row) {
   if (!ok) throw Object.assign(new Error(code), { row })
 }
@@ -174,6 +175,7 @@ export function personalEvents(s) {
         label: r.label,
         day: indexOfDay(delayed ? r.move.to : date),
         id: r.id + date,
+        ruleId: r.id,
         order: r.value > 0 ? 60 : 40,
         value: r.value,
         source: delayed ? 'delayed' : r.source,

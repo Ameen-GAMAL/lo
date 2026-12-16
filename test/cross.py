@@ -28,18 +28,18 @@ def dashboard(b, url, engine):
     )
     u.fits()
     assert u.p.locator(".graph .monthday").all_text_contents() == [
-        "١٤",
-        "١٥",
-        "١٦",
-        "١٧",
-        "١٨",
-        "١٩",
-        "٢٠",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
     ]
     assert u.p.locator(".graph .weekday").nth(4).text_content() == "الجمعة"
     u.shot(engine + "-arabic", True)
     u.click("draft")
-    assert "٥٠" in u.p.input_value("#draft") and "٢٠" in u.p.input_value("#draft")
+    assert "50" in u.p.input_value("#draft") and "20" in u.p.input_value("#draft")
     u.click("close", "reset")
     u.fits()
     u.click("lang")

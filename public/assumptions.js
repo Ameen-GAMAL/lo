@@ -22,7 +22,7 @@ export function fileError(err) {
     ),
     size: t(
       'Use 1–200 rows and a file of at most 100 KB.',
-      'استخدم من ١ إلى ٢٠٠ صف وملف لا يتجاوز ١٠٠ كيلوبايت.'
+      'استخدم من 1 إلى 200 صف وملف لا يتجاوز 100 كيلوبايت.'
     ),
     opening: t('Start with exactly one Opening row.', 'لازم أول صف يكون Opening مرة واحدة.'),
     format: t(
@@ -31,7 +31,7 @@ export function fileError(err) {
     ),
     historyDate: t(
       'Use a valid ISO date from the opening through 2026-12-13.',
-      'استخدم تاريخ صحيح من تاريخ البداية إلى ٢٠٢٦-١٢-١٣.'
+      'استخدم تاريخ صحيح من تاريخ البداية إلى 2026-12-13.'
     ),
     utf: t('Save as UTF-8.', 'احفظ الملف بصيغة UTF-8.'),
     fileAccess: t(
@@ -63,7 +63,7 @@ function downloads() {
 }
 export function importPanel() {
   return `<p>${t('Fictional data only. Your file stays in this tab. Never use a real statement.', 'بيانات افتراضية فقط. الملف يبقى في هالصفحة. لا تستخدم كشف حقيقي.')}</p>
- <small>${t('UTF-8 CSV · up to 100 KB and 200 rows. Start with Opening. Use ISO dates before 14 Dec 2026, plain labels and signed KD. No quoted commas.', 'ملف CSV بترميز UTF-8 بحد أقصى ١٠٠ كيلوبايت و٢٠٠ صف. ابدأ بصف Opening وتواريخ قبل ١٤ ديسمبر ٢٠٢٦ ووصف بسيط ومبلغ بالدينار مع الإشارة. بدون فواصل داخل الوصف.')}</small>
+ <small>${t('UTF-8 CSV · up to 100 KB and 200 rows. Start with Opening. Use ISO dates before 14 Dec 2026, plain labels and signed KD. No quoted commas.', 'ملف CSV بترميز UTF-8 بحد أقصى 100 كيلوبايت و200 صف. ابدأ بصف Opening وتواريخ قبل 14 ديسمبر 2026 ووصف بسيط ومبلغ بالدينار مع الإشارة. بدون فواصل داخل الوصف.')}</small>
  <code dir="ltr">date,label,amount_kd<br>2026-09-01,Opening,110.000</code>
  <label>${t('Select a fictional CSV', 'اختر ملف افتراضي')}<input id="csv" type="file" accept=".csv,text/csv"></label>
  <div id="fileError" role="alert" class="amber"></div>${downloads()}`
@@ -129,9 +129,9 @@ function ruleEditor(r, i, rows, configured) {
  ${tick(id + 'skip', t('Omit this rule', 'استبعاد التكرار'), !unconfirmed && !r.value)}
  </article>`
 }
-export function editor(s, rows, configured, upload = false) {
+export function editor(s, rows, configured, upload = false, home = false) {
   return `<form id="terms" novalidate>
- <div class="tag">${t('Fictional · Amounts in KD · 14 Dec 2026', 'افتراضي · المبالغ بالدينار · ١٤ ديسمبر ٢٠٢٦')}</div>
+ <div class="tag">${t('Fictional · Amounts in KD · 14 Dec 2026', 'افتراضي · المبالغ بالدينار · 14 ديسمبر 2026')}</div>
  ${evidence(rows)}
  <div class="pair">${amt('opening', t('Available cash', 'النقد المتاح'), s.opening)}${amt('reserve', t('Minimum reserve', 'أدنى احتياطي'), s.reserve)}</div>
  <h3>${t('Monthly assumptions', 'الافتراضات الشهرية')}</h3>
@@ -153,7 +153,7 @@ export function editor(s, rows, configured, upload = false) {
  <details class="rule" ${s.expenses.length ? 'open' : ''}><summary>${t('One-time expenses', 'مصاريف لمرة واحدة')} (${digits(s.expenses.length)})</summary>
  ${s.expenses.map((e, i) => tick('remove' + i, t('Remove', 'حذف') + ' · ' + pretty(dateAt(e.day), true) + ' · ' + cash(e.amount), false)).join('')}
  <div class="pair">${amt('expense', t('New expense', 'مصروف جديد'))}${dateField('expenseDate', t('Date', 'التاريخ'), dateAt(3))}</div></details>
- <details class="rule"><summary>${t('Chalet & payment timing', 'الشاليه ومواعيد الدفع')}</summary>
+ <details class="rule" ${home ? 'hidden' : ''}><summary>${t('Chalet & payment timing', 'الشاليه ومواعيد الدفع')}</summary>
  <div class="pair">${amt('rent', t('Total rent', 'إجمالي الإيجار'), s.rent)}${amt('advance', t('Advance', 'العربون'), s.advance)}${amt('deposit', t('Refundable deposit', 'التأمين المسترد'), s.deposit)}
  ${select(
    'late',

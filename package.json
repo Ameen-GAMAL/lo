@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test/*.test.js",
-    "test:ui": "python test/browser.py && python test/failures.py && python test/layout.py && python test/offline.py && python test/costs.py",
+    "test:ui": "python test/browser.py && python test/profiles.py && python test/agent_ui.py && python test/failures.py && python test/layout.py && python test/offline.py && python test/costs.py",
     "test:a11y": "python test/accessibility.py",
     "rehearse": "python test/rehearse.py",
     "build": "node offline.js",

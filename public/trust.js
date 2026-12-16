@@ -38,7 +38,7 @@ export function stressTable(s) {
     </tr>`
     })
     .join('')
-  return `<details class="stressTable rule"><summary>${t('Reality Check · Compare three delays', 'اختبار الواقع · قارن ٣ حالات تأخير')}</summary>
+  return `<details class="stressTable rule"><summary>${t('Reality Check · Compare three delays', 'اختبار الواقع · قارن 3 حالات تأخير')}</summary>
  <small>${t(`Late friends pay on ${dayName(s.lateDay)} after bills. Gaps cover the entire shared path. Changes require agreement.`, `المتأخرون يدفعون يوم ${dayName(s.lateDay)} بعد الفواتير. العجز والنقص محسوبان على كامل مسار المشاركة. يلزم الاتفاق على التغييرات.`)}</small>
  <div class="scroll"><table><thead><tr>
  <th>${t('Late', 'تأخير')}</th><th>${t('Friday low', 'أدنى الجمعة')}<br>${t('Alone / shared', 'وحدي / معًا')}</th>

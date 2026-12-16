@@ -31,8 +31,8 @@ export const phoneDraft = (s, r) =>
         'Hold off on the phone. Review the purchase date when income is confirmed.',
         'أجّل شراء الهاتف وراجع الموعد بعد تأكيد الدخل.'
       )
-export function phoneHero(s) {
-  return `<section class="hero alternate"><div class="intro"><div class="row">${btn('chalet', t('Back to chalet', 'العودة للشاليه'), 'prev', 'link')}<span class="demo">${t('Separate demo', 'تجربة منفصلة')}</span></div>
+export function phoneHero(s, returnHome = false) {
+  return `<section class="hero alternate"><div class="intro"><div class="row">${btn('chalet', returnHome ? t('Back to overview', 'العودة للنظرة العامة') : t('Back to chalet', 'العودة للشاليه'), 'prev', 'link')}<span class="demo">${t('Separate demo', 'تجربة منفصلة')}</span></div>
  <h1>${t('When can I buy the phone?', 'متى أقدر أشتري الهاتف؟')}</h1>
  <div class="context"><span>${icon('wallet')}${cash(s.opening)} ${t('available', 'متاح')}</span><span>${icon('phone')}${cash(s.price)} ${t('phone', 'الهاتف')}</span></div></div>
  <div class="actions">${btn('note', t('Test a change', 'جرّب تغيير'), 'spark', 'primary')}${btn('phoneEdit', t('Assumptions', 'الافتراضات'), 'sliders', 'border')}</div></section>`
@@ -49,12 +49,12 @@ export function replayView(predicted, actual, i) {
   const a = predicted.days[i],
     b = actual?.days[i],
     m = actual && score(predicted, actual)
-  const title = t('June 2026', 'يونيو ٢٠٢٦')
+  const title = t('June 2026', 'يونيو 2026')
   const metrics = (r) =>
     `<p>${t('Low', 'الأدنى')} <b>${cash(r.low)}</b></p><p>${t('Close', 'الإغلاق')} <b>${cash(r.close)}</b></p><p>${t('First breach', 'أول مخالفة')} <b>${r.breach ? pretty(r.breach.date) : t('None', 'لا يوجد')}</b></p>`
   return `<section class="hero alternate"><div><div class="tag">${t('Backtest · Independent fictional profile', 'اختبار سابق · ملف افتراضي مستقل')}</div>
  <h1>${t('Did the forecast hold up?', 'هل صدق التوقع؟')}</h1>
- <p>${t('January–May history · Forecast frozen on 31 May 2026', 'سجل يناير إلى مايو · ثبّتنا التوقع في ٣١ مايو ٢٠٢٦')}</p></div>
+ <p>${t('January–May history · Forecast frozen on 31 May 2026', 'سجل يناير إلى مايو · ثبّتنا التوقع في 31 مايو 2026')}</p></div>
  ${btn('twin', t('Return to my twin', 'العودة لتوأمي'), 'prev', 'border')}</section>
  <div class="mainrow replay"><section class="panel timeline">
  <div class="spread"><h2>${icon('chart')}${title}</h2><span class="badge">${actual ? t('June revealed', 'تم كشف يونيو') : t('June hidden', 'يونيو مخفي')}</span></div>
@@ -70,9 +70,9 @@ export function replayView(predicted, actual, i) {
  <article><strong class="good">${t('Actual', 'الفعلي')}</strong>${actual ? metrics(actual) : `<p>${t('Hidden until reveal', 'مخفي حتى الكشف')}</p>`}</article></div>
  ${
    actual
-     ? `<div class="info"><strong class="amber">${t(`Reserve missed by ${cash(actual.missing)} on 18 June`, `نقص الاحتياطي ${cash(actual.missing)} في ١٨ يونيو`)}</strong><p>${t('Allowance arrived on the 19th instead of the 15th. The month-end forecast was exact, yet it missed a shortage.', 'المكافأة وصلت يوم ١٩ بدل ١٥. توقع نهاية الشهر كان دقيق، لكن فاتنا نقص الرصيد.')}</p></div>
+     ? `<div class="info"><strong class="amber">${t(`Reserve missed by ${cash(actual.missing)} on 18 June`, `نقص الاحتياطي ${cash(actual.missing)} في 18 يونيو`)}</strong><p>${t('Allowance arrived on the 19th instead of the 15th. The month-end forecast was exact, yet it missed a shortage.', 'المكافأة وصلت يوم 19 بدل 15. توقع نهاية الشهر كان دقيق، لكن فاتنا نقص الرصيد.')}</p></div>
  <p>${t('Mean absolute daily error', 'متوسط الخطأ المطلق اليومي')} · <b>${cash(m.mae)}</b></p>
- <small>${t('15–18 June', '١٥ إلى ١٨ يونيو')} · ${cash(m.errors[14])} ${t('per day, zero on the other 26 days. One fictional month cannot establish real-world accuracy.', 'يوميًا وصفر في ٢٦ يوم ثاني. شهر افتراضي واحد ما يثبت الدقة بالواقع.')}</small>`
+ <small>${t('15–18 June', '15 إلى 18 يونيو')} · ${cash(m.errors[14])} ${t('per day, zero on the other 26 days. One fictional month cannot establish real-world accuracy.', 'يوميًا وصفر في 26 يوم ثاني. شهر افتراضي واحد ما يثبت الدقة بالواقع.')}</small>`
      : `<p>${t('Three consecutive matches suggest a monthly payment. What happens if a payment moves?', 'ثلاث دفعات شهرية متطابقة تقترح تكرار شهري. شنو يصير لو تغيّر الموعد؟')}</p>`
  }
  ${btn(actual ? 'hideJune' : 'reveal', actual ? t('Hide June again', 'إخفاء يونيو من جديد') : t('Reveal June', 'اكشف يونيو'), 'calendar', actual ? 'border' : 'primary')}</section></div>
@@ -88,7 +88,7 @@ export function bankPanel(step) {
      `<h3>${t('Choose a sample account', 'اختر حساب تجريبي')}</h3>${btn('bankNext', t('Everyday account · Fictional', 'حساب يومي · افتراضي') + ' · ' + cash(230000), 'wallet', 'option')}`,
      `<h3>${t('Proposed read-only access', 'صلاحية مقترحة للقراءة فقط')}</h3><article class="info">${t('Read a fictional balance and dated transactions for planning. No payments, credentials or control of the account. Disconnect at any time.', 'قراءة الرصيد الافتراضي والحركات المؤرخة للتخطيط. بدون دفع أو كلمات سر أو تحكم بالحساب. تقدر تفصل بأي وقت.')}</article>${btn('bankNext', t('Simulate permission', 'محاكاة الإذن'), 'shield', 'primary')}`,
      `<h3>${t('Sample balance', 'الرصيد التجريبي')} · ${cash(230000)}</h3><p>${t('Refresh to simulate one new transaction.', 'حدّث لمحاكاة حركة جديدة.')}</p>${btn('bankNext', t('Refresh sample', 'تحديث العينة'), 'time', 'primary')}`,
-     `<h3>${t('Sample update', 'تحديث تجريبي')}</h3><div class="info">${t('14 Dec · Café', '١٤ ديسمبر · مقهى')} · ${cash(-2500)}<p>${t('Updated balance', 'الرصيد المحدّث')} · ${cash(230000 - 2500)}</p></div>`,
+     `<h3>${t('Sample update', 'تحديث تجريبي')}</h3><div class="info">${t('14 Dec · Café', '14 ديسمبر · مقهى')} · ${cash(-2500)}<p>${t('Updated balance', 'الرصيد المحدّث')} · ${cash(230000 - 2500)}</p></div>`,
      `<h3>${t('Simulation disconnected', 'تم فصل المحاكاة')}</h3><p>${t('Your twin is unchanged.', 'توأمك ما تغير.')}</p>${btn('close', t('Return', 'عودة'), 'prev', 'primary')}`,
    ][step]
  }

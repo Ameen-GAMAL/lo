@@ -2,9 +2,25 @@
 
 **14 December 2026 · Private MVP · Fictional data only**
 
-The financial suite passed all ten reference scenarios. On the opening screen Mariam has KD 230, her rent share is KD 30 and six people are involved. Friday's course bill leaves a KD 20 funding gap when she fronts the deposit. Five temporary contributions of KD 10 protect her KD 30 reserve. Sunday closes at KD 100 on either path if every obligation settles and the full deposit comes back.
+The financial suite passed all ten reference scenarios. In Shared booking Mariam has KD 230, her rent share is KD 30 and six people are involved. Friday's course bill leaves a KD 20 funding gap when she fronts the deposit. Five temporary contributions of KD 10 protect her KD 30 reserve. Sunday closes at KD 100 on either path if every obligation settles and the full deposit comes back.
 
 **Live model accuracy remains unmeasured.** The automated tests cover the deterministic rules, screen flows and simulated provider responses. No paid requests, real statements, bank connection, message sending or payments were used.
+
+## First visit
+
+Run `node --test test/agent.test.js` to check evidence binding, currency and weekday parsing, stress selection, rejected model figures and budget limits. `python test/agent_ui.py` intercepts model requests in Chrome to test both decision tracks in both languages. These fixtures do not measure Solar accuracy or latency. The standalone build never sends a model request.
+
+Company tests reconcile the opening cash, every monthly and daily movement, employer cost rounding, hiring capacity, separate shocks and period boundaries. Browser checks cover company setup, editing, comparison, delayed collection, drill-down, decision brief download, switching to Personal and standalone playback. The private stress selection endpoint was checked with a stub, including a rejected unauthorized operation.
+
+A fresh browser starts without a twin. The profile tests cover saved landing pages, edit and removal, demo isolation, cash minimums and both tour tracks. Checks cover all three fictional histories, separate forecast edits, manual entry with Arabic digits, CSV import, the first financial question, changing a purchase date before applying it and clearing the session. The guided purchase example remains at `/#demo`.
+
+## Quick demo
+
+Browser checks cover the three sample purchases, English and Arabic, back navigation, switching purchases, skipping the demo, opening the later plan and replaying without changing an edited plan. The expected lowest balances before and after waiting are KD 40 and 130 for headphones, KD −20 and 100 for the laptop, and KD −70 and 50 for the trip. The 30-second duration is a design target.
+
+## General planner
+
+The overview uses personal commitments and excludes group rent, booking deposits and the phone fixture. Nine additional automated checks cover the personal baseline, combined changes, exact savings targets, delayed receipts, month-end handling, same-day ordering, invalid entries, finite installments, income changes and safer purchase dates. The original chalet checks now enter through Shared booking. The standalone browser check also tests an additional KD 15 monthly cost before opening the chalet.
 
 ## Windows follow-up · 15 December 2026
 
@@ -84,4 +100,4 @@ The setup and rerun commands are in the [README](../README.md). Use the [demo se
 
 ## Remaining limits
 
-Use only fictional information. All session state is in memory. The import format is deliberately narrow. The group has six people, one common late date and one assumed full Sunday refund. A partial or disputed refund, other living costs, multiple catch-up dates and real-world account behavior require separate modeling. The bank walkthrough is illustrative. Production security, legal review, real data access, persistent accounts, external publication and human validation are outside this private MVP.
+Use only fictional information. Saved profile settings are local to the browser. Trial decisions remain in memory. The import format is deliberately narrow. The group has six people, one common late date and one assumed full Sunday refund. A partial or disputed refund, other living costs, multiple catch-up dates and real-world account behavior require separate modeling. The bank walkthrough is illustrative. Production security, legal review, real data access, persistent accounts, external publication and human validation are outside this private MVP.
