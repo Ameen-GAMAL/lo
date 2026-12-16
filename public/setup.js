@@ -10,11 +10,11 @@ import { progress } from './quick.js'
 import { t, btn, cash, digits, esc, icon, pretty, pressed, when } from './ui.js'
 
 function welcome() {
-  const path = (id, art, title, description, label) =>
+  const path = (id, art, title, description, label, flow) =>
     btn(
       id,
       illustration(art) +
-        `<span class="pathDetails"><strong>${title}</strong><span>${description}</span><b>${icon('spark')}${label}${icon('next')}</b></span>`,
+        `<span class="pathDetails"><strong>${title}</strong><span>${description}</span><small class="pathFlow">${flow}</small><b>${icon('spark')}${label}${icon('next')}</b></span>`,
       '',
       'twinPath'
     )
@@ -22,8 +22,8 @@ function welcome() {
     <h1>${t('Test a decision before you commit', 'أي قرار تبي تجرّب؟')}</h1>
     <p>${t('Pick a demo, review three months of fictional history, then test your own decision.', 'اختر توأمك المالي. بنجهّز لك سجلًا افتراضيًا لثلاثة أشهر تقدر تراجعه.')}</p>
     <div class="twinPaths">
-    ${path('generate', 'wallet', t('Personal', 'قرار شخصي'), t('Can I buy a laptop and still cover my bills?', 'أقدر أشتري لابتوب وأغطي التزاماتي؟'), t('Try personal demo', 'جرّب كفرد'))}
-    ${path('company', 'company', t('Company', 'قرار شركة'), t('Can we grow the team and still cover payroll?', 'نقدر نوسّع الفريق ونغطّي الرواتب؟'), t('Try company demo', 'جرّب كشركة'))}
+    ${path('generate', 'wallet', t('Personal', 'قرار شخصي'), t('Can I buy a laptop and still cover my bills?', 'أقدر أشتري لابتوب وأغطي التزاماتي؟'), t('Try personal demo', 'جرّب كفرد'), t('Flow: history · budget · purchase test', 'المسار: السجل · الميزانية · تجربة الشراء'))}
+    ${path('company', 'company', t('Company', 'قرار شركة'), t('Can we grow the team and still cover payroll?', 'نقدر نوسّع الفريق ونغطّي الرواتب؟'), t('Try company demo', 'جرّب كشركة'), t('Flow: starting cash · company decision · reserve result', 'المسار: السيولة · قرار الشركة · أثر الاحتياطي'))}
     </div>
     ${btn('tour', t('30-second guided tour', 'جولة في 30 ثانية') + icon('next'), 'clock', 'link tourLink')}
     <div class="personalSetup"><span>${t('Set up your own twin', 'إعداد توأمك المالي')}</span>

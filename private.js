@@ -155,24 +155,38 @@ if (command === 'start') {
   const { server } = await import('./server.js')
   const port = Number(process.env.PORT || 3000)
   const { makeApi } = await import('./api.js')
+  const localKey = (name) => {
+    if (process.env[name]) return process.env[name]
+    try {
+      const value = parseEnv(readFileSync(file, 'utf8'))[name]?.trim()
+      return /^sk-or-[a-zA-Z0-9_-]{20,}$/.test(value) ? value : undefined
+    } catch {
+      return undefined
+    }
+  }
   const config = {
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+    LO_PUBLIC_AGENT: process.env.LO_PUBLIC_AGENT,
     get OPENROUTER_BACKUP_API_KEY() {
-      if (process.env.OPENROUTER_BACKUP_API_KEY) return process.env.OPENROUTER_BACKUP_API_KEY
-      try {
-        const value = parseEnv(readFileSync(file, 'utf8')).OPENROUTER_BACKUP_API_KEY?.trim()
-        return /^sk-or-[a-zA-Z0-9_-]{20,}$/.test(value) ? value : undefined
-      } catch {
-        return undefined
-      }
+      return localKey('OPENROUTER_BACKUP_API_KEY')
+    },
+    get OPENROUTER_BACKUP_API_KEY_2() {
+      return localKey('OPENROUTER_BACKUP_API_KEY_2')
     },
   }
+  const publicHosted = directAgent && process.env.LO_PUBLIC_AGENT === '1'
+  const host = publicHosted ? process.env.HOST || '0.0.0.0' : '127.0.0.1'
   const app = server(
     directAgent ? makeApi(config, undefined, undefined, console.info, true) : undefined
-  ).listen(port, '127.0.0.1')
+  ).listen(port, host)
   try {
     await once(app, 'listening')
-    console.info('Private LŌ session at http://127.0.0.1:' + app.address().port)
+    console.info(
+      (publicHosted ? 'LŌ session at http://' : 'Private LŌ session at http://') +
+        host +
+        ':' +
+        app.address().port
+    )
     console.info('Use the AI buttons to make free-model requests. Ctrl+C ends this session.')
     if (process.platform === 'win32' && process.env.LO_OPEN_BROWSER === '1') {
       execFile(

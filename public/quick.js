@@ -59,6 +59,7 @@ function budget({ sample, fee, income, item }) {
   return `<aside class="quickCard budget">
     ${illustration(item.sample)}
     <div class="quickStats">
+    <div class="quickCardHead"><b>${t('Starting budget', 'ميزانية البداية')}</b><small>${t('Mariam’s sample', 'مثال مريم')}</small></div>
     <div class="spread"><span>${icon('wallet')}${t('Starting balance', 'رصيد البداية')}</span><b>${cash(sample.opening)}</b></div>
     <div class="spread"><span>${icon('book')}${t('Course fee', 'رسوم الدورة')} · ${when(fee.day)}</span><b>${cash(fee.value)}</b></div>
     <div class="spread"><span>${icon('flow')}${t('Income', 'الدخل')} · ${when(income.day)}</span><b>+${cash(income.value)}</b></div>
@@ -69,9 +70,10 @@ function budget({ sample, fee, income, item }) {
 function schedule(run, data) {
   const { item, fee, income } = data
   return `<aside class="quickCard schedule">
+    <div class="quickCardHead"><b>${t('Cash timeline', 'تسلسل الرصيد')}</b><small>${t('Each row shows a date, event and balance after it.', 'كل صف يوضح التاريخ والحركة والرصيد بعدها.')}</small></div>
     <div class="lowLabel">${icon(run.feasible ? 'shield' : 'alert')}${t('Lowest balance in 30 days', 'أدنى رصيد خلال 30 يومًا')}</div>
     <strong>${cash(run.low)}</strong>
-    <div class="spread timelineLabels"><span>${t('December', 'ديسمبر')} ${digits(2026)}</span><span>${t('Balance', 'الرصيد')}</span></div>
+    <div class="spread timelineLabels"><span>${t('December', 'ديسمبر')} ${digits(2026)}</span><span>${t('Balance after event', 'الرصيد بعدها')}</span></div>
     <ol>${run.days
       .flatMap((d) => d.events)
       .map((e) => {
@@ -146,11 +148,13 @@ function companyTour(kind, step) {
   const plan = step === 2 ? alternative : now
   const row = (label, value) => `<div class="spread"><span>${label}</span><b>${money(value)}</b></div>`
   const budget = `<aside class="quickCard budget">${illustration('company')}<div class="quickStats">
+    <div class="quickCardHead"><b>${t('Company baseline', 'وضع الشركة الأساسي')}</b><small>${t('Before the change', 'قبل التغيير')}</small></div>
     ${row(t('Opening cash', 'رصيد البداية'), x.opening)}
     ${row(t('Monthly collections', 'التحصيل الشهري'), collected(x))}
     ${row(t('Monthly costs', 'التكاليف الشهرية'), -operating(x))}
     ${row(t('Reserve target', 'الاحتياطي المستهدف'), x.reserve)}</div></aside>`
   const report = `<aside class="quickCard schedule tourReport">
+    <div class="quickCardHead"><b>${step === 2 ? t('Alternative plan', 'الخطة البديلة') : t('Current plan', 'الخطة الحالية')}</b><small>${step === 2 ? second : first}</small></div>
     <div class="lowLabel">${icon(plan.feasible ? 'shield' : 'alert')}${t('Lowest cash', 'أدنى رصيد')} · ${pretty(plan.lowest.date)}</div>
     <strong>${money(plan.low)}</strong>
     <div class="quickStats">${row(t('Reserve target', 'الاحتياطي المستهدف'), x.reserve)}
@@ -221,10 +225,13 @@ export function quickPage({ key, step, replay, tour, company }) {
     t(`Try ${later}`, `جرّب ${later}`),
     replay ? t('Return to overview', 'العودة للنظرة العامة') : t('Open this plan', 'افتح هذه الخطة'),
   ][step]
+  const steps = company
+    ? [t('Pick', 'اختيار'), t('Review plan', 'الخطة'), t('Compare plans', 'المقارنة')]
+    : [t('Pick', 'اختيار'), t('Track cash', 'الرصيد'), t('Compare dates', 'التواريخ')]
   return `<div class="quick">
     <header class="quickBar">
       <div class="quickLogo" dir="ltr">LŌ <i>|</i> <span lang="ar">لو</span></div>
-      ${progress(step)}
+      ${progress(step, steps)}
       <div class="quickTools">${btn('lang', t('العربية', 'English'), 'globe', 'quickLang')}
       ${tour ? btn('leaveSpace', t('Exit tour', 'إنهاء الجولة'), 'prev', 'link') : btn('skipDemo', t('Skip to overview', 'النظرة العامة') + icon('next'), '', 'link')}</div>
     </header>

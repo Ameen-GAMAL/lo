@@ -6,11 +6,16 @@ import { localRead, observe } from '../public/intent.js'
 import { base, prepare } from '../public/core.js'
 const sample = { note: 'Two friends pay Saturday', mode: 'chalet', days: 7, language: 'ar', revision: 4 }
 const obs = observe(prepare({ ...base(), late: 2, rules: [{ day: 18, id: 'c', value: -100000 }] }), 5)
-async function fixture(t, answer, timeout = 100, limit = 8, directAgent = false) {
+async function fixture(t, answer, timeout = 100, limit = 8, directAgent = false, extraEnv = {}) {
   const log = []
   const svc = server(
     makeApi(
-      { OPENROUTER_API_KEY: 'not-a-real-secret', OPENROUTER_MODEL: 'testing', LO_MAX_CALLS: limit },
+      {
+        OPENROUTER_API_KEY: 'not-a-real-secret',
+        OPENROUTER_MODEL: 'testing',
+        LO_MAX_CALLS: limit,
+        ...extraEnv,
+      },
       answer,
       timeout,
       (m) => log.push(m),
@@ -247,6 +252,101 @@ test('key-bearing server does not enable AI for a forwarded request', async (t) 
   assert.equal(log.length, 0)
 })
 
+test('public agent accepts same-origin requests without an app-level minute cap', async (t) => {
+  let calls = 0
+  const log = []
+  const svc = server(
+    makeApi(
+      {
+        OPENROUTER_API_KEY: 'not-a-real-secret',
+        LO_PUBLIC_AGENT: '1',
+        LO_PUBLIC_AGENT_UNLIMITED: '1',
+      },
+      async ({ input }) => {
+        calls++
+        return localRead(input.note)
+      },
+      100,
+      (entry) => log.push(entry),
+      true
+    )
+  )
+  await new Promise((resolve) => svc.listen(0, '127.0.0.1', resolve))
+  t.after(() => svc.close())
+  const url = 'http://127.0.0.1:' + svc.address().port
+  const headers = {
+    origin: 'https://lo.example',
+    'x-forwarded-host': 'lo.example',
+    'x-forwarded-proto': 'https',
+    'sec-fetch-site': 'same-origin',
+    'content-type': 'application/json',
+  }
+  assert.deepEqual(await (await fetch(url + '/api/mode')).json(), { configured: true })
+  const accepted = await fetch(url + '/api/read', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(sample),
+  })
+  assert.equal(accepted.status, 200)
+  assert.equal(calls, 1)
+  for (let i = 0; i < 9; i++) {
+    const response = await fetch(url + '/api/read', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(sample),
+    })
+    assert.equal(response.status, 200)
+  }
+  assert.equal(calls, 10)
+
+  const rejected = await fetch(url + '/api/read', {
+    method: 'POST',
+    headers: { ...headers, origin: 'https://attacker.example', 'sec-fetch-site': 'cross-site' },
+    body: JSON.stringify(sample),
+  })
+  assert.equal(rejected.status, 403)
+  assert.equal(calls, 10)
+  assert.equal(log.length, 10)
+})
+
+test('public preview keeps its request cap unless unlimited mode is explicitly enabled', async (t) => {
+  const { call } = await fixture(
+    t,
+    async ({ input }) => localRead(input.note),
+    100,
+    10,
+    true,
+    { LO_PUBLIC_AGENT: '1' }
+  )
+  const responses = await Promise.all(Array.from({ length: 9 }, () => call('read', sample)))
+
+  assert.equal(responses.filter((response) => response.status === 200).length, 8)
+  assert.equal(responses.filter((response) => response.status === 429).length, 1)
+})
+
+test('public agent remains disabled unless explicitly enabled', async (t) => {
+  const { url } = await fixture(t, async () => {
+    throw Error('never invoked')
+  }, 100, 8, true)
+  const mode = await fetch(url + '/api/mode', { headers: { 'x-forwarded-host': 'preview.example' } })
+  assert.deepEqual(await mode.json(), { configured: false })
+  assert.equal(
+    (
+      await fetch(url + '/api/read', {
+        method: 'POST',
+        headers: {
+          origin: 'https://preview.example',
+          'x-forwarded-host': 'preview.example',
+          'x-forwarded-proto': 'https',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(sample),
+      })
+    ).status,
+    403
+  )
+})
+
 const expectedRoutes = [
   'z-ai/glm-5.3:free',
   'nvidia/nemotron-3.5-super-vl:free',
@@ -315,6 +415,72 @@ for (const [scenario, success, backup, expected] of [
     )
   })
 }
+
+test('second backup key runs only after primary routes and first backup fail', async (t) => {
+  let firstBackupReads = 0
+  let secondBackupReads = 0
+  const calls = []
+  const env = {
+    OPENROUTER_API_KEY: 'primary',
+    get OPENROUTER_BACKUP_API_KEY() {
+      firstBackupReads++
+      return 'first-backup'
+    },
+    get OPENROUTER_BACKUP_API_KEY_2() {
+      secondBackupReads++
+      return 'second-backup'
+    },
+  }
+  const svc = server(makeApi(env, undefined, 1000, () => {}))
+  await new Promise((resolve) => svc.listen(0, '127.0.0.1', resolve))
+  t.after(() => svc.close())
+  const origin = 'http://127.0.0.1:' + svc.address().port
+  const local = globalThis.fetch
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    const body = JSON.parse(init.body)
+    calls.push([body.model, init.headers.Authorization, body.provider.max_price])
+    if (calls.length < 5) return new Response('', { status: 429 })
+    return Response.json({
+      choices: [{ message: { content: JSON.stringify(localRead(sample.note)) } }],
+    })
+  })
+  const response = await local(origin + '/api/read', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json' },
+    body: JSON.stringify(sample),
+  })
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { read: localRead(sample.note), revision: sample.revision })
+  assert.equal(firstBackupReads, 1)
+  assert.equal(secondBackupReads, 1)
+  assert.deepEqual(calls, [
+    ['z-ai/glm-5.3:free', 'Bearer primary', { prompt: 0, completion: 0, request: 0 }],
+    ['nvidia/nemotron-3.5-super-vl:free', 'Bearer primary', { prompt: 0, completion: 0, request: 0 }],
+    ['meta/muse-ember-1.1:free', 'Bearer primary', { prompt: 0, completion: 0, request: 0 }],
+    ['liquid/lfm-3-1.7b:free', 'Bearer first-backup', { prompt: 0, completion: 0, request: 0 }],
+    [
+      'google/gemma-4-26b-a4b-it:free',
+      'Bearer second-backup',
+      { prompt: 0, completion: 0, request: 0 },
+    ],
+  ])
+})
+
+test('second backup key is skipped when it duplicates either earlier key', async () => {
+  const { routesFor } = await import('../freeRoutes.js')
+  const routes = [...routesFor({
+    OPENROUTER_API_KEY: 'primary',
+    OPENROUTER_BACKUP_API_KEY: 'first-backup',
+    OPENROUTER_BACKUP_API_KEY_2: 'first-backup',
+  })]
+  assert.deepEqual(routes.map(({ model, key }) => [model, key]), [
+    ['z-ai/glm-5.3:free', 'primary'],
+    ['nvidia/nemotron-3.5-super-vl:free', 'primary'],
+    ['meta/muse-ember-1.1:free', 'primary'],
+    ['liquid/lfm-3-1.7b:free', 'first-backup'],
+  ])
+})
+
 test('cancelled requests never reach a later model', async () => {
   const { tryRoutes } = await import('../freeRoutes.js')
   const controller = new AbortController()

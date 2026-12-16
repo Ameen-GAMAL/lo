@@ -7,7 +7,7 @@ Private competition MVP for UniCODE Kuwait. Use fictional data only. Personal fo
 
 ## Start here
 
-**Private AI on Windows.** Run [LO-Agent.cmd](LO-Agent.cmd) to load OPENROUTER_API_KEY from the project root `.env` next to `private.js`. Git ignores this plaintext file. Cloud sync may still copy it. Save a valid key there once. If the file is missing the launcher uses a masked prompt. The local agent runs on port 3000 with free models only. Keep the terminal open. Set the optional second key in `OPENROUTER_BACKUP_API_KEY` in the same file. The launcher checks it only when the primary routes are exhausted, so you can save the backup without restarting.
+**Private AI on Windows.** Run [LO-Agent.cmd](LO-Agent.cmd) to load OPENROUTER_API_KEY from the project root `.env` next to `private.js`. Git ignores this plaintext file. Cloud sync may still copy it. Save a valid key there once. If the file is missing the launcher uses a masked prompt. The local agent runs on port 3000 with free models only. Keep the terminal open. Set `OPENROUTER_BACKUP_API_KEY` and the optional second fallback `OPENROUTER_BACKUP_API_KEY_2` in the same file. Each backup is checked only after earlier routes fail.
 
 In either track, **Ask LŌ** sends one fictional question for interpretation. Check the proposed values, answer the focused question in the highlighted field, then **Compare & explain** sends only categorical observations about the local forecast for an explanation and a bounded stress test selection. All balances, alternatives and the extra test are calculated locally. Personal changes require a separate choice to add them to a plan. Use **Use offline rules** to avoid model requests. The offline preview and standalone file never use a model.
 
@@ -68,14 +68,17 @@ Open **http://127.0.0.1:3000/**. This uses built-in Node modules and runs withou
 
 ## Free AI routing
 
-Run [LO-Agent.cmd](LO-Agent.cmd) or `node private.js agent`. Copy [.env.example](.env.example) to `.env` only if no file exists. Keep both keys private. The offline preview never calls a model.
+Run [LO-Agent.cmd](LO-Agent.cmd) or `node private.js agent`. Copy [.env.example](.env.example) to `.env` only if no file exists. Keep all keys private. The offline preview never calls a model.
 
 1. The primary OpenRouter key tries `z-ai/glm-5.3:free`, `nvidia/nemotron-3.5-super-vl:free` and `meta/muse-ember-1.1:free` in order.
-2. Only if all three fail, a distinct second OpenRouter key can try `liquid/lfm-3-1.7b:free`. This is a second credential on the same service. A shared account quota or outage may affect both.
-3. A successful validated response stops the sequence. Network errors, timeouts, HTTP errors and invalid responses advance to the next model. Cancellation stops retries. Each attempt has 6 seconds within a 25-second server deadline.
-4. If all attempts fail, use the local controls. No paid model is eligible. The server ignores legacy model overrides and sets zero price ceilings on prompt, completion and request. Only fictional questions and selected context are sent. Retrying a request may share that same input with another model.
+2. Only if all three fail, a distinct `OPENROUTER_BACKUP_API_KEY` can try `liquid/lfm-3-1.7b:free`.
+3. Only if that also fails, a distinct `OPENROUTER_BACKUP_API_KEY_2` can try `google/gemma-4-26b-a4b-it:free`. Both backups use the same service, so shared account quota or an outage may affect all keys.
+4. A successful validated response stops the sequence. Network errors, timeouts, HTTP errors and invalid responses advance to the next model. Cancellation stops retries. Each attempt has 6 seconds within a 32-second server deadline.
+5. If all attempts fail, use the local controls. No paid model is eligible. The server ignores legacy model overrides and sets zero price ceilings on prompt, completion and request. Only fictional questions and selected context are sent. Retrying a request may share that same input with another model.
 
-The interactive launcher limits local actions to 30 per minute. One action can trigger up to four upstream attempts. Ordinary `npm start` reads keys from the process environment, without loading `.env`. The historical model cost comparison does not control routing.
+The interactive launcher limits local actions to 30 per minute. One action can trigger up to five upstream attempts. Ordinary `npm start` reads keys from the process environment, without loading `.env`. The historical model cost comparison does not control routing.
+
+For a public Vercel production deployment, set `LO_PUBLIC_AGENT=1` and `LO_PUBLIC_AGENT_UNLIMITED=1` as server-only environment variables to remove LŌ's request caps. Leave the unlimited flag unset for Preview deployments. OpenRouter and its individual free-model providers still enforce their own quotas and availability.
 
 ## Rebuild and verify
 

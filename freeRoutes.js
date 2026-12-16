@@ -4,15 +4,19 @@ export const primaryModels = Object.freeze([
   'meta/muse-ember-1.1:free',
 ])
 export const backupModel = 'liquid/lfm-3-1.7b:free'
+export const secondBackupModel = 'google/gemma-4-26b-a4b-it:free'
 
-// No generic router or account default. Only the four explicit free variants.
-// The backup secret is resolved only after all three primary attempts fail.
+// No generic router or account default. Only explicit free variants.
+// Backup secrets are resolved only after all preceding routes fail.
 export function* routesFor(env) {
   const key = env.OPENROUTER_API_KEY
   if (!key) return
   for (const model of primaryModels) yield { model, key }
   const backup = env.OPENROUTER_BACKUP_API_KEY?.trim()
   if (backup && backup !== key) yield { model: backupModel, key: backup }
+  const secondBackup = env.OPENROUTER_BACKUP_API_KEY_2?.trim()
+  if (secondBackup && secondBackup !== key && secondBackup !== backup)
+    yield { model: secondBackupModel, key: secondBackup }
 }
 
 export async function tryRoutes(env, signal, data, call) {

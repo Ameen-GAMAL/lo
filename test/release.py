@@ -9,10 +9,11 @@ import os
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT.parent / "LO-MVP.zip"
 FILES = """
-.env.example .gitignore .prettierignore .prettierrc.json README.md api.js offline.js
+.env.example .gitignore .prettierignore .prettierrc.json README.md api.js offline.js vercel.json
 package-lock.json package.json private.js samples.js server.js preview.js LO-Preview.cmd dist/LO-offline.html
 key-check.js LO-Solar.cmd
 freeRoutes.js agentApi.js public/decisionAgent.js LO-Agent.cmd test/agent.test.js test/agent_ui.py
+api/[...path].js test/vercel.test.js
 docs/Presenter.pdf docs/demo.md docs/finance.md docs/model-costs.html docs/models.md
 docs/presenter.html docs/spec.md docs/tests.md docs/evidence/opening.png docs/evidence/arabic.png
 docs/evidence/stress.png docs/evidence/june.png
@@ -39,6 +40,7 @@ def validate():
     if (ROOT / ".env.example").read_text().splitlines() != [
         "OPENROUTER_API_KEY=",
         "OPENROUTER_BACKUP_API_KEY=",
+        "OPENROUTER_BACKUP_API_KEY_2=",
         "LO_MAX_CALLS=12",
     ]:
         raise ValueError("Keep credentials out of the example file")

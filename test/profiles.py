@@ -37,6 +37,8 @@ def run(b, url):
         p.click("#companyForm button[type=submit]")
 
     p.wait_for_selector(".welcome")
+    assert "history · budget · purchase test" in p.inner_text('[data-act="generate"] .pathFlow')
+    assert "starting cash · company decision · reserve result" in p.inner_text('[data-act="company"] .pathFlow')
     fits()
     p.goto(url + "/#tour")
     p.wait_for_selector('[data-act="tourBusiness"]')
@@ -50,13 +52,20 @@ def run(b, url):
         p.wait_for_selector(".quickCompare")
         click("again")
     click("tourBusiness")
+    assert "Pick" in p.inner_text(".quickSteps [aria-current=step]")
+    assert "Company baseline" in p.inner_text(".budget .quickCardHead")
+    click("lang")
+    assert "اختيار" in p.inner_text(".quickSteps [aria-current=step]")
+    click("lang")
     cases = [("software", "12,000", "33,800"), ("branch", "7,500", "28,500"), ("hire", "11,000", "21,800")]
     for kind, first, second in cases:
         click("tourOption-" + kind)
         click("demoNext")
         assert first in p.inner_text(".tourReport strong")
+        assert "Current plan" in p.inner_text(".tourReport .quickCardHead")
         click("demoNext")
         assert second in p.inner_text(".tourReport strong")
+        assert "Alternative plan" in p.inner_text(".tourReport .quickCardHead")
         fits()
         if kind != "hire":
             click("again")

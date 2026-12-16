@@ -3260,6 +3260,9 @@ select:focus {
   }
 }
 @media (max-width: 740px) and (min-height: 780px) {
+  .quickStats .quickCardHead {
+    grid-column: 1 / -1;
+  }
   .budget {
     display: block;
   }
@@ -3967,6 +3970,12 @@ select:focus {
   color: var(--muted);
   font-size: 14px;
   font-weight: 450;
+}
+.pathDetails .pathFlow {
+  color: var(--link);
+  font-size: 12px;
+  font-weight: 580;
+  line-height: 1.45;
 }
 .pathDetails b {
   margin-top: 9px;
@@ -5657,5 +5666,47 @@ select:focus {
   }
   .tourTabs {
     margin-bottom: 8px;
+  }
+}
+.quickCardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-bottom: 10px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid #ffffff33;
+}
+.quickCardHead b {
+  color: #fffbed;
+  font-size: 15px;
+  font-weight: 650;
+}
+.quickCardHead small {
+  color: #c8ded4;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.budget .quickCardHead {
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+}
+@media (max-width: 740px) {
+  .quickCardHead {
+    gap: 3px 7px;
+    padding-bottom: 6px;
+    margin-bottom: 7px;
+  }
+  .quickCardHead b {
+    font-size: 12px;
+  }
+  .quickCardHead small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 740px) and (max-height: 700px) {
+  .quickCardHead {
+    display: none;
   }
 }

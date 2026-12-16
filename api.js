@@ -158,9 +158,18 @@ export function makeApi(
 ) {
   let attempts = 0,
     hits = []
-  const limit = directAgent ? Number.MAX_SAFE_INTEGER : Math.min(50, Number(env.LO_MAX_CALLS || 12))
-  const perMinute = directAgent ? 30 : 8
-  const configured = !!(env.OPENROUTER_API_KEY && Number.isInteger(limit) && limit > 0)
+  const publicAgent = directAgent && env.LO_PUBLIC_AGENT === '1'
+  const unlimitedPublicAgent = publicAgent && env.LO_PUBLIC_AGENT_UNLIMITED === '1'
+  const limit = unlimitedPublicAgent
+    ? Infinity
+    : directAgent
+      ? Number.MAX_SAFE_INTEGER
+      : Math.min(50, Number(env.LO_MAX_CALLS || 12))
+  const perMinute = publicAgent ? 8 : directAgent ? 30 : 8
+  const configured = !!(
+    env.OPENROUTER_API_KEY &&
+    (unlimitedPublicAgent || (Number.isInteger(limit) && limit > 0))
+  )
   return async (req, res, path) => {
     const reply = (code, data) =>
       res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(data))
@@ -171,8 +180,23 @@ export function makeApi(
       !Object.keys(req.headers).some(
         (name) => name.startsWith('x-forwarded-') || ['forwarded', 'x-real-ip', 'via'].includes(name)
       )
+    const samePublicOrigin = () => {
+      const origin = req.headers.origin
+      if (typeof origin !== 'string') return false
+      if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') return false
+      try {
+        const parsed = new URL(origin)
+        if (parsed.origin !== origin) return false
+        return (
+          parsed.protocol === 'https:' ||
+          (parsed.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(parsed.hostname))
+        )
+      } catch {
+        return false
+      }
+    }
     if (path === '/api/mode' && req.method === 'GET')
-      return reply(200, { configured: configured && privateHost && attempts < limit })
+      return reply(200, { configured: configured && (publicAgent || privateHost) && attempts < limit })
     if (
       ![
         '/api/read',
@@ -187,13 +211,14 @@ export function makeApi(
       return reply(404, { error: 'route' })
     if (
       !configured ||
-      !privateHost ||
-      req.headers.origin !== 'http://' + host ||
+      (publicAgent ? !samePublicOrigin() : !privateHost || req.headers.origin !== 'http://' + host) ||
       req.headers['content-type'] !== 'application/json'
     )
       return reply(403, { error: 'offline' })
-    hits = hits.filter((time) => Date.now() - time < 60000)
-    if (hits.length >= perMinute || attempts >= limit) return reply(429, { error: 'budget' })
+    if (!unlimitedPublicAgent) {
+      hits = hits.filter((time) => Date.now() - time < 60000)
+      if (hits.length >= perMinute || attempts >= limit) return reply(429, { error: 'budget' })
+    }
     let data
     try {
       let raw = ''
@@ -207,10 +232,11 @@ export function makeApi(
       return reply(400, { error: 'invalid' })
     }
     // Reserve before awaiting to prevent concurrent calls from overrunning the cap.
-    if (attempts >= limit || hits.length >= perMinute) return reply(429, { error: 'budget' })
+    if (!unlimitedPublicAgent && (attempts >= limit || hits.length >= perMinute))
+      return reply(429, { error: 'budget' })
     const id = ++attempts,
       start = Date.now()
-    hits.push(start)
+    if (!unlimitedPublicAgent) hits.push(start)
     const controller = new AbortController()
     const cancel = () => controller.abort()
     res.once('close', cancel)
@@ -225,7 +251,7 @@ export function makeApi(
               controller.abort()
               reject(Error())
             },
-            request === provider ? 25000 : timeout
+            request === provider ? 32000 : timeout
           )
         }),
       ])

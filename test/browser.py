@@ -602,18 +602,27 @@ def quick_demo(b, url):
     p.goto(url + "#demo")
     p.wait_for_selector(".quickOptions")
     p.evaluate("document.fonts.ready")
+    assert "Starting budget" in u.text(".budget .quickCardHead")
     for key, early, late in [("headphones", 40, 130), ("trip", -70, 50), ("laptop", -20, 100)]:
         u.click("pick-" + key, "demoNext")
+        assert "Cash timeline" in u.text(".schedule .quickCardHead")
+        assert "Balance after event" in u.text(".timelineLabels")
         assert u.text(".schedule strong") == f"KD {early}".replace("-", "−")
         u.click("demoNext")
         assert u.text(".schedule strong") == f"KD {late}"
-        assert p.locator(".quickSteps [aria-current=step]").inner_text().endswith("Compare")
+        assert p.locator(".quickSteps [aria-current=step]").inner_text().endswith("Compare dates")
         u.click("again")
     for width, height in [(320, 568), (390, 844), (1366, 768)]:
         p.set_viewport_size(dict(width=width, height=height))
         for lang in ("en", "ar"):
             assert p.locator("html").get_attribute("lang") == lang
+            expected = ["Pick", "Track cash", "Compare dates"]
+            if lang == "ar":
+                expected = ["اختيار", "الرصيد", "التواريخ"]
             for step in range(3):
+                assert p.locator(".quickSteps [aria-current=step]").inner_text().endswith(
+                    expected[step]
+                )
                 u.fits()
                 assert p.locator('[data-act=demoNext]').evaluate(
                     "el => el.getBoundingClientRect().bottom <= innerHeight + 1"
